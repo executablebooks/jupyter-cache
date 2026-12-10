@@ -333,3 +333,21 @@ def test_run_in_temp_false(tmp_path):
         "excepted": [],
         "errored": [],
     }
+
+
+def test_single_nb_execution_no_such_kernel(tmp_path):
+    """Capture NoSuchKernel as an execution exception rather than raising."""
+    from jupyter_client.kernelspec import NoSuchKernel
+
+    from jupyter_cache.executors.utils import single_nb_execution
+
+    nb = nbf.v4.new_notebook(
+        cells=[nbf.v4.new_code_cell("1 + 1")],
+        metadata={
+            "kernelspec": {"name": "nonexistent_kernel_xyz", "display_name": "Missing"}
+        },
+    )
+    result = single_nb_execution(nb, cwd=str(tmp_path), timeout=10, allow_errors=False)
+    assert isinstance(result.err, NoSuchKernel)
+    assert result.exc_string is not None
+    assert "NoSuchKernel" in result.exc_string

@@ -4,6 +4,7 @@ import traceback
 from typing import Any, Optional, Union
 
 import attr
+from jupyter_client.kernelspec import NoSuchKernel
 from nbclient import execute as executenb
 from nbclient.client import CellExecutionError, CellTimeoutError
 from nbformat import NotebookNode
@@ -18,7 +19,9 @@ class ExecutionResult:
     nb: NotebookNode = attr.ib()
     cwd: str = attr.ib()
     time: float = attr.ib()
-    err: Optional[Union[CellExecutionError, CellTimeoutError]] = attr.ib(default=None)
+    err: Optional[Union[CellExecutionError, CellTimeoutError, NoSuchKernel]] = attr.ib(
+        default=None
+    )
     exc_string: Optional[str] = attr.ib(default=None)
 
 
@@ -63,7 +66,7 @@ def single_nb_execution(
                 record_timing=record_timing,
                 **kwargs,
             )
-        except (CellExecutionError, CellTimeoutError) as err:
+        except (CellExecutionError, CellTimeoutError, NoSuchKernel) as err:
             error = err
             exc_string = "".join(traceback.format_exc())
 
